@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Verify OTP</title>
+</head>
+<body>
+  <h2>Enter OTP</h2>
+  <form id="otpForm">
+    <style>
+      body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #e0f7fa, #f4f4f4);
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+form {
+  background-color: #ffffff;
+  padding: 35px 40px;
+  border-radius: 12px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 400px;
+  transition: all 0.3s ease-in-out;
+}
+
+h2 {
+  margin-bottom: 25px;
+  text-align: center;
+  color: #2c3e50;
+  font-size: 24px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #333;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 12px 15px;
+  margin-bottom: 20px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
+  transition: border 0.2s;
+}
+
+input[type="text"]:focus {
+  border-color: #4CAF50;
+  outline: none;
+  box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+}
+
+button {
+  background-color: #4CAF50;
+  color: #ffffff;
+  padding: 12px;
+  width: 100%;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  transition: background-color 0.3s ease;
+}
+
+button:hover {
+  background-color: #43a047;
+}
+
+#message {
+  text-align: center;
+  margin-top: 20px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+@media (max-width: 480px) {
+  form {
+    padding: 25px 20px;
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+
+  input[type="text"],
+  button {
+    font-size: 14px;
+  }
+}
+    </style>
+    
+    <input type="hidden" name="uc_email" id="uc_email" value="<%= email %>" />
+
+    <label for="uc_otp">OTP:</label>
+    <input type="text" id="uc_otp" name="uc_otp" required autofocus />
+
+    <button type="submit">Verify OTP</button>
+  </form>
+
+  <p id="message" style="color: red; font-weight: bold;">
+    <% if (message) { %>
+      <%= message %>
+    <% } %>
+  </p>
+
+  <script>
+    const form = document.getElementById('otpForm');
+    const messageEl = document.getElementById('message');
+console.log('Form element:', form);
+    form.addEventListener('submit', async function(event) {
+      event.preventDefault();
+
+      const email = document.getElementById('uc_email').value;
+      const otp = document.getElementById('uc_otp').value.trim();
+console.log('Email:', email);
+      console.log('OTP:', otp);
+      if (!otp) {
+        alert('Please enter the OTP.');
+        return;
+      }
+
+      try {
+        const response = await fetch('http://localhost:4000/api/form/verifyotp', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ uc_email: email, uc_otp: otp })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+        
+          messageEl.style.color = 'green';
+          messageEl.textContent = data.message || 'OTP verified successfully!';
+          
+        } else {
+          
+          messageEl.style.color = 'red';
+          messageEl.textContent = data.message || 'Verification failed';
+        }
+      } catch (error) {
+        messageEl.style.color = 'red';
+        messageEl.textContent = 'Network error. Please try again.';
+        console.error('Fetch error:', error);
+      }
+    });
+  </script>
+</body>
+</html>
